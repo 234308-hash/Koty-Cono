@@ -7,17 +7,17 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preload" as="image" href="assets/icecream-poster.png">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="cinematic.css">
-<link rel="stylesheet" href="customer-data.css">
+<link rel="stylesheet" href="customer-data.css"><link rel="stylesheet" href="/play/promo.css">
 </head>
 <body>
 <a class="skip-link" href="#shop">Skip to shop</a>
 <header class="header" id="header">
  <a class="logo" href="#home" aria-label="Koty Cono home">koty<span>cono<span class="logo-dot">✦</span></span></a>
- <nav class="desktop-nav" aria-label="Main navigation"><a href="#home" class="active">Home</a><a href="#shop">Shop</a><a href="#flavors">Flavors</a><a href="#story">About</a></nav><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+ <nav class="desktop-nav" aria-label="Main navigation"><a href="#home" class="active">Home</a><a href="#shop">Shop</a><a href="#flavors">Flavors</a><a href="#story">About</a><a href="/play/">Play &amp; Win</a></nav><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
  <div class="header-actions"><button class="icon-button" id="search-toggle" aria-label="Search products"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button id="wishlist-toggle" class="icon-button" aria-label="Show saved flavors"><svg viewBox="0 0 24 24"><path d="M12 20s-9-5.7-9-11.4C3 3.3 9.6 2 12 7c2.4-5 9-3.7 9 1.6C21 14.3 12 20 12 20Z"/></svg><span id="wish-count" class="mini-count" hidden>0</span></button><button id="cart-toggle" class="cart-button" aria-label="Open shopping cart"><svg viewBox="0 0 24 24"><path d="M5 7h14l2 14H3L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg><span class="cart-label">Your bag</span><span class="cart-count" id="cart-count">0</span></button></div>
 </header>
 
-<nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden><a href="#home">Home</a><a href="#shop">Shop</a><a href="#flavors">Flavors</a><a href="#story">About</a><button id="mobile-cart">Your bag ↗</button></nav>
+<nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden><a href="#home">Home</a><a href="#shop">Shop</a><a href="#flavors">Flavors</a><a href="#story">About</a><a href="/play/">Play &amp; Win</a><button id="mobile-cart">Your bag ↗</button></nav>
 <div id="cinema-layer" aria-hidden="true"><div class="scene-halo"></div><img id="scene-poster" src="assets/icecream-poster.png" alt="" fetchpriority="high"><canvas id="cinema-canvas"></canvas><div class="scene-floor"></div></div>
 <nav class="scene-nav" aria-label="Section navigation"><a href="#home" class="active"><span>01</span>Home</a><a href="#flavors"><span>02</span>Flavors</a><a href="#shop"><span>03</span>Shop</a><a href="#story"><span>04</span>About</a></nav>
 <main>
@@ -40,6 +40,7 @@
  </div>
 </section>
 <div class="ticker" aria-label="Low fat, full flavor"><div>LOW FAT <span>✳</span> FULL JOY <span>✳</span> KOTY CONO <span>✳</span> LITTLE HAPPY MOMENTS <span>✳</span> LOW FAT <span>✳</span> FULL JOY <span>✳</span> KOTY CONO <span>✳</span> LITTLE HAPPY MOMENTS <span>✳</span></div></div>
+<aside class="scoop-promo" aria-label="Scoop Quest arcade"><div><strong>PLAY &amp; WIN</strong><span>Scoop Quest · Catch scoops and set your high score.</span></div><a href="/play/">Play the arcade <span aria-hidden="true">↗</span></a></aside>
 <section class="shop section" id="shop" aria-labelledby="shop-heading">
  <div class="section-heading"><div><div class="eyebrow">A FLAVOR FOR EVERY MOOD</div><h2 id="shop-heading">Your next<br><em>sweet obsession.</em></h2></div><p>Classic cones, fruity cups, and something<br>to share. Your next favorite is right here.</p></div>
  <div class="shop-tools"><div class="filters" role="group" aria-label="Filter products"><button class="filter active" data-filter="all" aria-pressed="true">All the goodness</button><button class="filter" data-filter="cones" aria-pressed="false">Cones</button><button class="filter" data-filter="cups" aria-pressed="false">Cups</button><button class="filter" data-filter="bundles" aria-pressed="false">Sharing boxes</button></div><div class="shop-right"><label class="search-field"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="product-search" type="search" placeholder="Find a flavor…" aria-label="Search flavors"></label><select id="sort" aria-label="Sort products"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></div></div>
@@ -66,7 +67,7 @@
 <dialog class="modal receipt-dialog" id="receipt-dialog" aria-labelledby="receipt-title"><button class="close-button" data-close="receipt-dialog" aria-label="Close order confirmation">×</button><div id="receipt"></div></dialog>
 <dialog class="modal policy-dialog" id="policy-dialog" aria-labelledby="policy-title"><button class="close-button" data-close="policy-dialog" aria-label="Close information">×</button><div id="policy-content"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/cinematic/cinema-math.js"></script><script src="assets/cinematic/cinema-2d.js"></script><script src="store.js"></script><script src="app.js"></script><script src="customer-data-config.js"></script><script src="customer-data.js"></script><script src="cinematic.js"></script>
+<script src="assets/cinematic/cinema-math.js"></script><script src="assets/cinematic/cinema-2d.js"></script><script src="store.js"></script><script src="/play/checkout.js"></script><script src="app.js"></script><script src="customer-data-config.js"></script><script src="customer-data.js"></script><script src="cinematic.js"></script>
 </body>
 </html>
 

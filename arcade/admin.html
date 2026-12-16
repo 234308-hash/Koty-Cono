@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Scoop Quest campaign administration</title>
+  <link rel="stylesheet" href="/play/game.css">
+  <link rel="stylesheet" href="/play/admin.css">
+  <script type="module" src="/play/admin.mjs"></script>
+</head>
+<body>
+  <main class="admin">
+    <a href="/play/">← Back to Scoop Quest</a>
+    <h1>Campaign administration</h1>
+    <p>Production coupon issuance is disabled. Settings apply to the current campaign environment.</p>
+    <form id="access">
+      <label>Owner access key <input type="password" name="key" autocomplete="current-password" required></label>
+      <button class="button primary">Unlock dashboard</button>
+    </form>
+    <p id="notice" role="status"></p>
+    <section id="dashboard" hidden>
+      <div class="admin-actions"><button class="button secondary" id="refresh">Refresh analytics</button><button class="text-button" id="lock">Lock dashboard</button></div>
+      <h2>Coupon settings</h2>
+      <form id="config">
+        <div class="settings-grid">
+          <label>First reward score <input name="at1" type="number" min="10" max="10000" required></label>
+          <label>First reward % <input name="p1" type="number" min="1" max="60" required></label>
+          <label>Second reward score <input name="at2" type="number" min="10" max="10000" required></label>
+          <label>Second reward % <input name="p2" type="number" min="1" max="60" required></label>
+          <label>Code expiry (hours) <input name="expiryHours" type="number" min="1" max="336" required></label>
+          <label>Maximum codes <input name="cap" type="number" min="1" max="10000" required></label>
+          <label>Minimum basket (EGP) <input name="minimum" type="number" min="0" max="10000" step=".01" required></label>
+          <label>Maximum discount (EGP) <input name="maximum" type="number" min=".01" max="10000" step=".01" required></label>
+          <label>Campaign budget (EGP) <input name="budget" type="number" min=".01" max="1000000" step=".01" required></label>
+          <label>Open (local time) <input name="opens" type="datetime-local"></label>
+          <label>Close (local time) <input name="closes" type="datetime-local"></label>
+          <label class="check"><input type="checkbox" name="disabled"> Pause test coupon issuance and redemption</label>
+        </div>
+        <button class="button primary">Save settings</button>
+      </form>
+      <h2>Campaign performance</h2>
+      <p>Aggregated, opt-in traffic only. Revenue and discount cost use paid orders. Demo basket totals are excluded.</p>
+      <div id="metrics" class="analytics"></div>
+      <div class="table-scroll"><table><thead><tr id="columns"></tr></thead><tbody id="channels"></tbody></table></div>
+    </section>
+  </main>
+</body>
+</html>

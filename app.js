@@ -9,6 +9,28 @@ let cart=S.normalize(read('koty-cart-v1',[]));
 let saved=read('koty-wishlist-v1',[]);if(!Array.isArray(saved))saved=[];
 let wishlist=new Set(saved.filter(id=>S.find(id)));
 let coupon=read('koty-coupon-v1','')==='KOTY10'?'KOTY10':'';
+const arcadeCheckout=window.KotyArcadeCheckout;
+let arcadeQuote=null, pendingArcadeCoupon=arcadeCheckout?.offered, quoteSequence=0;
+const cartSignature=()=>JSON.stringify(cart);
+const arcadeActive=()=>arcadeQuote?.signature===cartSignature()?arcadeQuote:null;
+function checkoutTotals(city='Cairo'){
+ const totals=S.calculate(cart,{city,coupon});
+ const quote=arcadeActive();
+ if(!quote)return totals;
+ const discount=quote.totals.discount;
+ return {...totals,discount,total:totals.total-discount};
+}
+async function applyArcade(code){
+ const operation=++quoteSequence,signature=cartSignature();
+ try{
+  const quote=await arcadeCheckout.quote(code,cart,$('#checkout-city').value);
+  if(operation!==quoteSequence||signature!==cartSignature())return;
+  coupon='';arcadeQuote={...quote,code,signature};
+  persistCart();toast('Scoop Quest demo coupon applied.');
+ }catch(error){
+  if(operation===quoteSequence)$('#promo-message').textContent=error.message;
+ }
+}
 let filter='all',query='',sort='featured',savedOnly=false,detailId=null,detailQty=1,toastTimer;
 
 function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2800)}
@@ -35,21 +57,21 @@ function renderCatalog(){
  $('#wish-count').textContent=wishlist.size;$('#wish-count').hidden=!wishlist.size;
  $('#wishlist-toggle').setAttribute('aria-pressed',savedOnly);
 }
-function persistCart(){document.dispatchEvent(new CustomEvent('koty:cartchange'));save('koty-cart-v1',cart);save('koty-coupon-v1',coupon);renderCart();renderCheckoutSummary()}
+function persistCart(){if(arcadeQuote&&!arcadeActive())arcadeQuote=null;document.dispatchEvent(new CustomEvent('koty:cartchange'));save('koty-cart-v1',cart);save('koty-coupon-v1',coupon);renderCart();renderCheckoutSummary();if(cart.length&&pendingArcadeCoupon){const code=pendingArcadeCoupon;pendingArcadeCoupon=null;void applyArcade(code)}}
 function addItem(id,options){const before=S.calculate(cart).count;cart=S.add(cart,id,options);persistCart();if(S.calculate(cart).count===before)toast('A little limit: 10 of each flavor combination.');else {toast(`${S.find(id).name} is in your happy little bag.`);document.dispatchEvent(new CustomEvent('koty:added',{detail:{id}}));}}
-function totalMarkup(t){return `<div class="total-row muted"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.discount?`<div class="total-row discount"><span>KOTY10 · 10% off</span><span>−${money(t.discount)}</span></div>`:''}<div class="total-row muted"><span>Delivery${t.delivery?'':' · on us'}</span><span>${t.delivery?money(t.delivery):'Free'}</span></div><div class="total-row total"><span>Total</span><span>${money(t.total)}</span></div>`}
+function totalMarkup(t){return `<div class="total-row muted"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.discount?`<div class="total-row discount"><span>${arcadeActive()?'Scoop Quest · '+arcadeActive().percent+'% demo discount':'KOTY10 · 10% off'}</span><span>−${money(t.discount)}</span></div>`:''}<div class="total-row muted"><span>Delivery${t.delivery?'':' · on us'}</span><span>${t.delivery?money(t.delivery):'Free'}</span></div><div class="total-row total"><span>Total</span><span>${money(t.total)}</span></div>`}
 function itemOptions(line){const p=S.find(line.id);return p.category==='bundles'?'Sharing box · as pictured':`${S.sizes[line.size].label} · ${S.toppings[line.topping].label}`}
 function renderCart(){
- const t=S.calculate(cart,{coupon});$('#cart-count').textContent=t.count;$('#drawer-count').textContent=`(${t.count})`;
+ const t=checkoutTotals();$('#cart-count').textContent=t.count;$('#drawer-count').textContent=`(${t.count})`;
  $('#cart-bottom').hidden=!cart.length;
  $('#cart-items').innerHTML=cart.length?cart.map(line=>{const p=S.find(line.id);return `<div class="cart-row"><img src="assets/${p.image}.webp" alt="${esc(p.name)}"><div><div class="cart-row-title"><h3>${esc(p.name)}</h3><strong>${money(S.unitPrice(line)*line.qty)}</strong></div><p class="cart-options">${esc(itemOptions(line))}</p><div class="cart-controls"><div class="quantity"><button data-qty="${esc(line.key)}" data-delta="-1" aria-label="Decrease ${esc(p.name)} quantity">−</button><span>${line.qty}</span><button data-qty="${esc(line.key)}" data-delta="1" aria-label="Increase ${esc(p.name)} quantity" ${line.qty>=10?'disabled':''}>+</button></div><button class="remove" data-remove="${esc(line.key)}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div></div>`}).join(''):`<div class="cart-empty"><span class="empty-icon">✦</span><h3>A little room for joy.</h3><p>Your bag is empty. Let's find you<br>something creamy and dreamy.</p><button class="button primary" id="empty-shop">Explore the flavors ↗</button></div>`;
  $('#shipping-message').textContent=t.freeDelivery?'Happy little bonus: your delivery is free.':`You're ${money(Math.max(0,35000-t.subtotal))} away from free delivery.`;
  $('#shipping-bar-fill').style.width=Math.min(100,t.subtotal/35000*100)+'%';
- $('#cart-totals').innerHTML=totalMarkup(t);$('#promo').value=coupon;
- $('#promo-message').textContent=coupon?'KOTY10 applied. A little 10% treat.':'Try KOTY10 for 10% off this demo basket.';
+ $('#cart-totals').innerHTML=totalMarkup(t);$('#promo').value=arcadeActive()?.code??coupon;
+ $('#promo-message').textContent=arcadeActive()?'Scoop Quest demo coupon applied. No payment occurs.':coupon?'KOTY10 applied. A little 10% treat.':pendingArcadeCoupon?'Add an item to check your Scoop Quest code.':'Try KOTY10 for 10% off this demo basket.';
 }
 function renderCheckoutSummary(){
- const city=$('#checkout-city').value,t=S.calculate(cart,{city,coupon});
+ const city=$('#checkout-city').value,t=checkoutTotals(city);
  $('#checkout-items').innerHTML=cart.map(line=>{const p=S.find(line.id);return `<div class="summary-row"><img src="assets/${p.image}.webp" alt="${esc(p.name)}"><div><strong>${esc(p.name)} × ${line.qty}</strong><p>${esc(itemOptions(line))}</p></div><b>${money(S.unitPrice(line)*line.qty)}</b></div>`}).join('');
  $('#checkout-totals').innerHTML=totalMarkup(t);
 }
@@ -82,18 +104,30 @@ $('#sort').onchange=e=>{sort=e.target.value;renderCatalog()};
 $('#wishlist-toggle').onclick=()=>{savedOnly=!savedOnly;filter='all';query='';$('#product-search').value='';$$('[data-filter]').forEach(b=>{b.classList.toggle('active',b.dataset.filter==='all');b.setAttribute('aria-pressed',b.dataset.filter==='all')});renderCatalog();$('#shop').scrollIntoView({behavior:'smooth'})};
 $('#search-toggle').onclick=()=>{$('#shop').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#product-search').focus({preventScroll:true}),400)};
 $('#cart-toggle').onclick=()=>{renderCart();openDialog('cart-dialog')};
-$('#promo-form').onsubmit=e=>{e.preventDefault();const code=$('#promo').value.trim().toUpperCase();if(!code){coupon='';persistCart();toast('Discount code removed.')}else if(code==='KOTY10'){coupon=code;persistCart();toast('KOTY10 applied — a little 10% treat.')}else{$('#promo-message').textContent='That code is not available. Try KOTY10.'}};
+$('#promo-form').onsubmit=e=>{e.preventDefault();const code=$('#promo').value.trim().toUpperCase();quoteSequence++;pendingArcadeCoupon=null;if(arcadeCheckout?.matches(code)){void applyArcade(code);return;}if(!code){arcadeQuote=null;coupon='';persistCart();toast('Discount code removed.')}else if(code==='KOTY10'){arcadeQuote=null;coupon=code;persistCart();toast('KOTY10 applied — a little 10% treat.')}else{$('#promo-message').textContent='That code is not available. Try KOTY10.'}};
 $('#checkout-open').onclick=()=>{if(!cart.length)return;document.dispatchEvent(new CustomEvent('koty:checkoutstart'));closeDialog('cart-dialog');renderCheckoutSummary();$('#checkout-error').textContent='';openDialog('checkout-dialog')};
 $('#checkout-city').onchange=renderCheckoutSummary;
 $$('input[name="payment"]').forEach(r=>r.onchange=()=>{
  $('#payment-note').textContent=r.value==='cash'?'This is a demo order. No delivery or payment will occur.':r.value==='card'?'Card payment is preview-only until a payment provider is connected. This form never asks for card details.':'Wallet payment is preview-only until a payment provider is connected. No wallet transfer will be requested.';
 });
-$('#checkout-form').addEventListener('input',()=>{delete $('#checkout-form').dataset.researchRequestId});
+$('#checkout-form').addEventListener('input',()=>{delete $('#checkout-form').dataset.researchRequestId;delete $('#checkout-form').dataset.arcadeOrderId});
 $('#checkout-form').onsubmit=async e=>{
  e.preventDefault();if(!cart.length){$('#checkout-error').textContent='Your bag is empty. Add a flavor before checking out.';return;}
  const form=e.currentTarget,data=Object.fromEntries(new FormData(form).entries());data.agreement=!!data.agreement;
  const errors=S.validateCustomer(data);if(errors.length){$('#checkout-error').textContent=errors.join(' ');return;}
- const order={id:'KC-DEMO-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),customer:{name:data.name.trim(),phone:data.phone.trim(),email:data.email?.trim()||'',city:data.city,area:data.area.trim(),address:data.address.trim(),note:data.note?.trim()||''},payment:data.payment,items:cart.map(l=>({...l,unitPrice:S.unitPrice(l)})),totals:S.calculate(cart,{city:data.city,coupon}),demo:true};
+ const order={id:'KC-DEMO-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),customer:{name:data.name.trim(),phone:data.phone.trim(),email:data.email?.trim()||'',city:data.city,area:data.area.trim(),address:data.address.trim(),note:data.note?.trim()||''},payment:data.payment,items:cart.map(l=>({...l,unitPrice:S.unitPrice(l)})),totals:checkoutTotals(data.city),demo:true};
+ const campaignQuote=arcadeActive();
+ if(campaignQuote){
+  if(data.shareResearch||data.marketingConsent){$('#checkout-error').textContent='Uncheck cloud research and marketing sharing to use a Scoop Quest test code.';return;}
+  const button=form.querySelector('button[type="submit"]'),label=button.innerHTML;
+  button.disabled=true;button.textContent='Confirming Scoop Quest test coupon…';$('#checkout-error').textContent='';
+  try{
+   const requestId=form.dataset.arcadeOrderId||(form.dataset.arcadeOrderId=crypto.randomUUID());
+   const redemption=await arcadeCheckout.redeem(campaignQuote.code,order.items,data.city,requestId);
+   order.totals=redemption.totals;
+  }catch(error){$('#checkout-error').textContent=error.message;return;}
+  finally{button.disabled=false;button.innerHTML=label;}
+ }
  if(data.marketingConsent&&!data.shareResearch){$('#checkout-error').textContent='To receive updates, choose to share your contact details first, or leave both options unchecked.';return;}
  if(data.shareResearch){
   if(!window.KotyCustomerData?.enabled){$('#checkout-error').textContent='Cloud research is not available. Uncheck sharing to continue the browser-only demo.';return;}
@@ -102,7 +136,7 @@ $('#checkout-form').onsubmit=async e=>{
   catch(error){$('#checkout-error').textContent=error.name==='AbortError'?'Saving timed out. Please try again. Your bag is still here.':error.message;return;}
   finally{button.disabled=false;button.innerHTML=label;}
  }
- save('koty-last-demo-order',order);cart=[];coupon='';persistCart();form.reset();delete form.dataset.researchRequestId;document.dispatchEvent(new CustomEvent('koty:checkoutcomplete'));closeDialog('checkout-dialog');showReceipt(order);
+ save('koty-last-demo-order',order);cart=[];coupon='';arcadeQuote=null;persistCart();form.reset();delete form.dataset.researchRequestId;delete form.dataset.arcadeOrderId;document.dispatchEvent(new CustomEvent('koty:checkoutcomplete'));closeDialog('checkout-dialog');showReceipt(order);
 };
 function showReceipt(order){
  const method={cash:'Cash on delivery',card:'Credit / debit card',wallet:'Mobile wallet'}[order.payment];
@@ -122,7 +156,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-policy]');
 $('#year').textContent=new Date().getFullYear();renderCatalog();renderCart();renderCheckoutSummary();
 
 // Commerce has no dependency on rendering, assets, or the introduction timeline.
-window.KotyCommerce={addItem,openDetail,openCart:()=>{renderCart();openDialog('cart-dialog')}};
-window.kotyDiagnostics={getCart:()=>cart.map(x=>({...x})),getTotals:()=>S.calculate(cart,{city:$('#checkout-city').value,coupon})};
+window.KotyCommerce={addItem,openDetail,openCart:()=>{renderCart();if(cart.length&&pendingArcadeCoupon){const code=pendingArcadeCoupon;pendingArcadeCoupon=null;void applyArcade(code)}openDialog('cart-dialog')}};
+window.kotyDiagnostics={getCart:()=>cart.map(x=>({...x})),getTotals:()=>checkoutTotals($('#checkout-city').value)};
 })();
 

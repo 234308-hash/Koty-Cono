@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node scripts/build-storefront.mjs",
+  "buildCommand": "npm run check && npm test && npm run build",
   "outputDirectory": "public-site",
   "redirects": [
     {
@@ -13,6 +13,31 @@
       "source": "/checkout",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/scoop-quest",
+      "destination": "/play/",
+      "permanent": false
+    },
+    {
+      "source": "/scoop-quest/",
+      "destination": "/play/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/play/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
     }
   ]
 }

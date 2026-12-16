@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2b193e">
+  <meta name="description" content="Catch scoops, dodge the heat and set your high score in the official KOTY CONO arcade.">
+  <title>KOTY CONO — Scoop Quest</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/play/game.css">
+  <script type="module" src="/play/game.mjs"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="wordmark" href="/#shop" aria-label="Koty Cono shop">koty<span>cono<span class="brand-star">✦</span></span></a>
+    <div class="bar-actions">
+      <button id="language" class="quiet" type="button" aria-label="Language">العربية</button>
+      <button id="settings" class="quiet" type="button" data-i="settings">Settings</button>
+      <a href="/#shop" class="store" data-i="shop">Visit the shop</a>
+    </div>
+  </header>
+
+  <main class="arcade">
+    <section class="intro" aria-labelledby="title">
+      <p class="arcade-label">KOTY CONO <span>✦</span> ARCADE</p>
+      <h1 id="title">SCOOP<span>QUEST!</span></h1>
+      <p class="slogan">PLAY. SCOOP. SAVE.</p>
+      <p class="pitch" data-i="pitch">The cones are out and the town is heating up. Catch the cold stuff, dodge the heat and see how high you can score in 45 seconds.</p>
+
+      <div class="specs">
+        <div class="spec"><b>45</b><span data-i="seconds">SECONDS</span></div>
+        <div class="spec"><b>03</b><span data-i="lives">LIVES</span></div>
+        <div class="spec"><b id="best">000</b><span data-i="best">YOUR BEST</span></div>
+      </div>
+
+      <div class="commands">
+        <button id="play" class="button primary" type="button" data-i="play" disabled>Play game</button>
+        <button id="tutorial" class="button secondary" type="button" data-i="tutorial" disabled>How to play</button>
+        <button id="leaderboard" class="text-button" type="button" data-i="leaderboard">Leaderboard</button>
+      </div>
+      <p class="offer" data-i="demo">Campaign preview · real discounts are currently off.</p>
+    </section>
+
+    <section id="cabinet" class="cabinet" aria-label="Scoop Quest game" tabindex="-1">
+      <div class="cabinet-head" dir="ltr">
+        <div class="metric"><span data-i="score">SCORE</span><b id="score">000</b></div>
+        <div class="metric"><span data-i="time">TIME</span><b id="time">0:45</b></div>
+        <div class="metric"><span data-i="lives">LIVES</span><b id="hearts" aria-label="3 lives">◆ ◆ ◆</b></div>
+        <button id="pause" class="pause" type="button" aria-label="Pause" data-ar="pause" disabled>Ⅱ</button>
+      </div>
+      <div class="progress" aria-hidden="true"><b id="meter"></b></div>
+      <div class="viewport">
+        <canvas id="game" width="360" height="480" aria-label="Pixel-art playing field. Use arrow keys or touch controls to move."></canvas>
+        <div id="loading" class="overlay loading">
+          <span aria-hidden="true">✦</span>
+          <strong data-i="loading">Loading the arcade</strong>
+        </div>
+        <div id="ready" class="ready" hidden>
+          <span>EST. KOTY CONO</span>
+          <strong data-i="ready">THE SCOOP SHOP<br>IS OPEN</strong>
+        </div>
+        <div id="countdown" class="overlay countdown" aria-live="polite" hidden></div>
+        <div id="effects" class="effects" dir="ltr"></div>
+      </div>
+      <div class="controls" dir="ltr">
+        <button class="direction" data-mask="1" aria-label="Move left" data-ar="left">◀</button>
+        <button class="direction hop" data-mask="4" aria-label="Jump" data-ar="jump">▲</button>
+        <button class="direction" data-mask="2" aria-label="Move right" data-ar="right">▶</button>
+      </div>
+      <p id="game-hint" class="hint" aria-live="polite" data-i="controls">ARROWS / WASD · TOUCH OR DRAG</p>
+    </section>
+  </main>
+
+  <dialog id="dialog" class="dialog">
+    <button id="close" class="close quiet" type="button" aria-label="Close" data-ar="close">×</button>
+    <div id="dialog-content"></div>
+  </dialog>
+  <noscript>This game requires JavaScript.</noscript>
+  <footer><a href="/#shop" class="footer-link" data-i="shop">Visit the shop</a><span>KOTY CONO © ARCADE</span></footer>
+</body>
+</html>

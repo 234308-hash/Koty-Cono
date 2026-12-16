@@ -1,0 +1,17 @@
+{
+  "name": "koty-cono-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-storefront.mjs",
+    "check": "tsc --noEmit && eslint arcade scoop-server api",
+    "test": "node --test scoop-tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.4.0"
+  },
+  "devDependencies": {
+    "eslint": "9.39.1",
+    "typescript": "5.9.3"
+  }
+}
