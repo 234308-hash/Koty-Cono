@@ -10,7 +10,7 @@ let saved=read('koty-wishlist-v1',[]);if(!Array.isArray(saved))saved=[];
 let wishlist=new Set(saved.filter(id=>S.find(id)));
 let coupon=read('koty-coupon-v1','')==='KOTY10'?'KOTY10':'';
 const arcadeCheckout=window.KotyArcadeCheckout;
-let arcadeQuote=null, pendingArcadeCoupon=arcadeCheckout?.offered, quoteSequence=0;
+let arcadeQuote=null, pendingArcadeCoupon=arcadeCheckout?.offered, quoteSequence=0, lastPendingCart='';
 const cartSignature=()=>JSON.stringify(cart);
 const arcadeActive=()=>arcadeQuote?.signature===cartSignature()?arcadeQuote:null;
 function checkoutTotals(city='Cairo'){
@@ -20,11 +20,18 @@ function checkoutTotals(city='Cairo'){
  const discount=quote.totals.discount;
  return {...totals,discount,total:totals.total-discount};
 }
+function checkPendingArcade(){
+ const signature=cartSignature();
+ if(!pendingArcadeCoupon||!cart.length||lastPendingCart===signature)return;
+ lastPendingCart=signature;
+ void applyArcade(pendingArcadeCoupon);
+}
 async function applyArcade(code){
  const operation=++quoteSequence,signature=cartSignature();
  try{
   const quote=await arcadeCheckout.quote(code,cart,$('#checkout-city').value);
   if(operation!==quoteSequence||signature!==cartSignature())return;
+  if(pendingArcadeCoupon===code)pendingArcadeCoupon=null;
   coupon='';arcadeQuote={...quote,code,signature};
   persistCart();toast('Scoop Quest demo coupon applied.');
  }catch(error){
@@ -57,7 +64,7 @@ function renderCatalog(){
  $('#wish-count').textContent=wishlist.size;$('#wish-count').hidden=!wishlist.size;
  $('#wishlist-toggle').setAttribute('aria-pressed',savedOnly);
 }
-function persistCart(){if(arcadeQuote&&!arcadeActive())arcadeQuote=null;document.dispatchEvent(new CustomEvent('koty:cartchange'));save('koty-cart-v1',cart);save('koty-coupon-v1',coupon);renderCart();renderCheckoutSummary();if(cart.length&&pendingArcadeCoupon){const code=pendingArcadeCoupon;pendingArcadeCoupon=null;void applyArcade(code)}}
+function persistCart(){if(arcadeQuote&&!arcadeActive())arcadeQuote=null;document.dispatchEvent(new CustomEvent('koty:cartchange'));save('koty-cart-v1',cart);save('koty-coupon-v1',coupon);renderCart();renderCheckoutSummary();checkPendingArcade();}
 function addItem(id,options){const before=S.calculate(cart).count;cart=S.add(cart,id,options);persistCart();if(S.calculate(cart).count===before)toast('A little limit: 10 of each flavor combination.');else {toast(`${S.find(id).name} is in your happy little bag.`);document.dispatchEvent(new CustomEvent('koty:added',{detail:{id}}));}}
 function totalMarkup(t){return `<div class="total-row muted"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>${t.discount?`<div class="total-row discount"><span>${arcadeActive()?'Scoop Quest · '+arcadeActive().percent+'% demo discount':'KOTY10 · 10% off'}</span><span>−${money(t.discount)}</span></div>`:''}<div class="total-row muted"><span>Delivery${t.delivery?'':' · on us'}</span><span>${t.delivery?money(t.delivery):'Free'}</span></div><div class="total-row total"><span>Total</span><span>${money(t.total)}</span></div>`}
 function itemOptions(line){const p=S.find(line.id);return p.category==='bundles'?'Sharing box · as pictured':`${S.sizes[line.size].label} · ${S.toppings[line.topping].label}`}
@@ -153,10 +160,10 @@ const policies={
  terms:{title:'The small print.',text:'Koty Cono is a concept storefront in demonstration mode. Menu names, prices, images, delivery rates and the KOTY10 discount are sample content. Images are illustrative. Product nutrition, ingredients, availability, business details and payment arrangements must be confirmed before real sales. A demo confirmation does not constitute a purchase, payment, delivery request or merchant acceptance.'}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-policy]');if(!b)return;const p=b.dataset.policy==='privacy'&&window.KotyCustomerData?.enabled?{title:'Your data, your choice.',text:'Your bag, saved flavours and latest demo receipt are stored on this browser. Optional cloud research stores your name, mobile, optional email, city and chosen demo items only when you tick the sharing box at checkout. Street address and delivery notes are not sent to our research database. A separate unticked box controls future brand updates. Optional anonymous feedback stores your selected flavour, score and comment only after consent. Please keep personal information out of comments. Research records are kept for up to 180 days. If you allow optional analytics, we measure page visits, flavour views, saved products, bag additions and demo checkout steps with a random session reference, campaign tags or referring host; no full referring URL, card details or raw IP address is stored in analytics. Activity is kept for up to 30 days. Essential-only mode sends no activity events. Use Data choices to stop analytics and request removal of this session’s earlier activity. A short-lived hashed network identifier is used to prevent submission abuse and is cleaned up daily. Only authenticated brand administrators can access the research dashboard and exports. To request erasure of contact/feedback data or withdraw brand updates consent, contact KOTY CONO through the channel where you found us and quote your demo receipt or feedback reference. Clear browser site data to remove local records. Payment remains a demo: no card/wallet credentials are requested, no charge or delivery takes place. Notice version 2026-10-23-v1.'}:policies[b.dataset.policy];$('#policy-content').innerHTML=`<div class="eyebrow">GOOD TO KNOW</div><h2 id="policy-title">${esc(p.title)}</h2><p>${esc(p.text)}</p>`;openDialog('policy-dialog')});
-$('#year').textContent=new Date().getFullYear();renderCatalog();renderCart();renderCheckoutSummary();
+$('#year').textContent=new Date().getFullYear();renderCatalog();renderCart();renderCheckoutSummary();checkPendingArcade();
 
 // Commerce has no dependency on rendering, assets, or the introduction timeline.
-window.KotyCommerce={addItem,openDetail,openCart:()=>{renderCart();if(cart.length&&pendingArcadeCoupon){const code=pendingArcadeCoupon;pendingArcadeCoupon=null;void applyArcade(code)}openDialog('cart-dialog')}};
+window.KotyCommerce={addItem,openDetail,openCart:()=>{renderCart();checkPendingArcade();openDialog('cart-dialog')}};
 window.kotyDiagnostics={getCart:()=>cart.map(x=>({...x})),getTotals:()=>checkoutTotals($('#checkout-city').value)};
 })();
 

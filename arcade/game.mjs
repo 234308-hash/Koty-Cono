@@ -52,10 +52,16 @@ function language() {
 }
 function savePrefs() { write('koty-arcade-prefs',preferences); }
 function setBest(score) { if (score > high) { high=score;write('koty-arcade-best',high); } }
+function requestSignal(milliseconds) {
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(milliseconds);
+  const controller=new AbortController();
+  setTimeout(()=>controller.abort(),milliseconds);
+  return controller.signal;
+}
 async function api(action,body,timeout=7000) {
   const response=await fetch('/api/scoop-quest?action='+encodeURIComponent(action),{
     ...(body ? { method:'POST',headers:{ 'Content-Type':'application/json' },body:JSON.stringify(body) } : {}),
-    signal:AbortSignal.timeout(timeout)
+    signal:requestSignal(timeout)
   });
   const data=await response.json();
   if (!response.ok) throw new Error(data.error??'Arcade service unavailable');
@@ -201,7 +207,7 @@ function showResult(reward=false) {
     panel('result',text('practiceDone'),add('p',text('practiceSummary',{n:game.caught})),actions(button('play',()=>start(false)),button('practice',()=>start(true),'secondary'),button('exit',menu,'text-button')));
     return;
   }
-  const tier=result?.tier??rewardTier(game.score,game.survived,rules);
+  const tier=result?result.tier:rewardTier(game.score,game.survived,rules);
   const title=tier?'victory':game.survived?'survived':'defeat';
   const detail=add('p',text(tier?'victorySummary':game.survived?'survivedSummary':'defeatSummary',{p:tier?.percent}));
   const score=add('div',String(result?.score??game.score)+' PT','result');
@@ -280,7 +286,7 @@ function currentMask() {
   return activeKey|[...pointers.values()].reduce((mask,key)=>mask|key,0);
 }
 function paintHud() {
-  const score=game?.score??0, lives=game?.lives??3, time=Math.max(0,Math.ceil((ROUND-(game?.tick??0))/RATE));
+  const score=game?.score??0, lives=game?.lives??3, time=Math.max(0,Math.ceil(((game?.training?420:ROUND)-(game?.tick??0))/RATE));
   $('score').textContent=String(score).padStart(3,'0');
   $('best').textContent=String(high).padStart(3,'0');
   $('time').textContent='0:'+String(time).padStart(2,'0');
@@ -293,7 +299,7 @@ function paintHud() {
   if (combined!==effectsView) {effectsView=combined;$('effects').replaceChildren(...tags.map(tag=>add('span',tag)));}
 }
 function frame(time) {
-  const delta=Math.min(100,time-(lastFrame||time));
+  const delta=Math.max(0,Math.min(250,time-(lastFrame||time)));
   lastFrame=time;frameCount++;
   if (state==='countdown') {
     countdown-=delta;
