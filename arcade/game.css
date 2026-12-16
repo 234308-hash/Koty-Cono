@@ -127,10 +127,16 @@ button:focus-visible, a:focus-visible, .cabinet:focus-visible { outline: 3px sol
 .direction {
   min-height: clamp(46px, 8dvh, 62px); border: 2px solid #251534; border-radius: 8px;
   color: var(--ink); background: var(--pink); box-shadow: 0 3px #140d20;
-  font-size: 1.15rem; font-weight: 900; touch-action: none; user-select: none;
+  font-size: 1.15rem; font-weight: 900; touch-action: none;
 }
 .direction.hop { background: var(--mint); }
 .direction[aria-pressed=true] { transform: translateY(2px); background: var(--bright); }
+/* Keep long presses on the playfield and controls in the game. */
+#game, .cabinet-head, .game-deck {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .hint { text-align: center; margin: 6px 0 0; font-size: .6rem; line-height: 1.35; }
 [dir=rtl] .dialog h2 { margin-inline-end: 22px; margin-inline-start: 0; }
 

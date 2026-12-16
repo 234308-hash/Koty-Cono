@@ -334,6 +334,18 @@ window.addEventListener('keydown',event=>{
 window.addEventListener('keyup',event=>{pressed.delete(event.key.toLowerCase());keyUpdate();});
 window.addEventListener('blur',()=>{ if (isActive()) pause();else clearInput(); });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&isActive())pause();});
+const deck = document.querySelector('.game-deck');
+function preventPlayfieldLongPress(event) {
+  // Android may start a native long-press gesture even when pointerdown was canceled.
+  if (isActive() && event.cancelable) event.preventDefault();
+}
+for (const surface of [canvas, deck]) {
+  surface.addEventListener('touchstart',preventPlayfieldLongPress,{passive:false});
+}
+$('cabinet').addEventListener('contextmenu',event=>{
+  if (isActive() || canvas.contains(event.target) || deck.contains(event.target)) event.preventDefault();
+});
+
 for (const node of document.querySelectorAll('[data-mask]')) {
   node.addEventListener('pointerdown',event=>{
     if(!isActive())return;
