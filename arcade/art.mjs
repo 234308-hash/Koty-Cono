@@ -5,7 +5,6 @@ const cream = '#fff1d5';
 const rose = '#f48ab6';
 const gold = '#ffd474';
 const mint = '#7edccc';
-const lavender = '#9b78bd';
 const frame = (ctx, x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
 function polygon(ctx, color, points) {
   ctx.fillStyle = color;
