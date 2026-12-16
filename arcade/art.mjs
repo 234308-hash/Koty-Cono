@@ -133,6 +133,30 @@ export function createArt(canvas) {
   const particles = [];
   const popups = [];
   let shake = 0;
+  let stage = { left: 0, top: 0, width: WIDTH, height: HEIGHT };
+
+  function fit() {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    const scale = Math.min(width / WIDTH, height / HEIGHT);
+    const logicalWidth = Math.max(WIDTH, Math.round(width / scale));
+    const logicalHeight = Math.max(HEIGHT, Math.round(height / scale));
+    if (stage.width === logicalWidth && stage.height === logicalHeight) return;
+    stage = {
+      left: -Math.floor((logicalWidth - WIDTH) / 2),
+      top: -Math.floor((logicalHeight - HEIGHT) * .75),
+      width: logicalWidth,
+      height: logicalHeight
+    };
+    canvas.width = logicalWidth;
+    canvas.height = logicalHeight;
+  }
+
+  function gameX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    return stage.left + (clientX - rect.left) * stage.width / rect.width;
+  }
+
   function fx(events, reduced) {
     for (const e of events) {
       if (e.event === 'hit' && !reduced) shake = 9;
@@ -146,17 +170,35 @@ export function createArt(canvas) {
   function paint(game, tick, reduced) {
     c.imageSmoothingEnabled = false;
     const t = reduced ? 0 : tick;
-    frame(c,0,0,WIDTH,HEIGHT,'#fbd6d4');
-    for (let i=0;i<8;i++) frame(c,0,i*38,WIDTH,38,['#e9cae8','#edcde7','#f2d1e5','#f5d2df','#f8d4dd','#f9d8d9','#fbdcd8','#fbe1d5'][i]);
+    const { left, top, width, height } = stage;
+    const right = left + width;
+    const bottom = top + height;
+    c.save();
+    c.translate(-left, -top);
+    frame(c,left,top,width,height,'#fbd6d4');
+    frame(c,left,top,width,-top,'#e9cae8');
+    for (let i=0;i<8;i++) frame(c,left,i*38,width,38,['#e9cae8','#edcde7','#f2d1e5','#f5d2df','#f8d4dd','#f9d8d9','#fbdcd8','#fbe1d5'][i]);
     c.save();
     if (shake > 0) c.translate(shake % 2 ? 2 : -2, 0);
     if (shake) shake--;
-    for (let i = 0; i < 4; i++) cloud(c, Math.floor(((i*111 + 495 - t * (.18 + i % 2 * .16)) % 495 + 495) % 495) - 65, 54 + i % 3 * 43, '#ffeddf');
+    const skyWidth = width + 135;
+    for (let i = 0; i < Math.ceil(skyWidth / 111); i++) {
+      const travel = i * 111 - t * (.18 + i % 2 * .16);
+      const x = left - 65 + Math.floor((travel % skyWidth + skyWidth) % skyWidth);
+      cloud(c,x,Math.round(top * .45) + 54 + i % 3 * 43,'#ffeddf');
+    }
     star(c,274,100,'#fff1cf',30);
     star(c,274,100,'#ffe5b4',20);
     const parallax = game ? (game.x - 180) / 45 : 0;
     c.save();
     c.translate(Math.round(-parallax),0);
+    const district = [['#d7b6d9','#a582b5'],['#e7bdca','#b68da9'],['#d8c4e3','#a88cb3']];
+    for (let i=0;i<Math.ceil(-left/57);i++) {
+      const y = 165 + (i * 27) % 70;
+      const colors = district[i % district.length];
+      building(c,-57*(i+1),y,55,408-y,...colors);
+      building(c,WIDTH+57*i,y+12,55,396-y,...colors);
+    }
     [[-10,183,61,218,'#d7b6d9','#a582b5'],[55,224,51,177,'#eac7d9','#b58aac'],[251,200,54,201,'#dac4e5','#a88db6'],
       [310,158,61,246,'#e7bbd2','#b285aa'],[126,214,47,177,'#f0c5d0','#a684b0'],[182,179,62,221,'#deb6d0','#b38db5']].forEach(b=>building(c,...b));
     c.restore();
@@ -164,17 +206,27 @@ export function createArt(canvas) {
     tree(c,13,351);
     tree(c,313,353);
     blocks(c,22,375,[[0,0,15,16,'#835886'],[2,2,11,12,cream],[5,5,5,2,rose],[6,7,3,5,gold],[6,16,3,12,'#8e667e']]);
-    frame(c,0,411,WIDTH,11,'#d2a3ae');
-    frame(c,0,421,WIDTH,59,'#8e687e');
-    frame(c,0,424,WIDTH,5,'#f1baab');
-    frame(c,0,431,WIDTH,29,'#a4778b');
-    frame(c,0,461,WIDTH,4,'#dd989c');
-    for(let i=0;i<13;i++) {
-      frame(c,(i*30+Math.round(parallax))%WIDTH,418,2,4,'#b8829b');
-      frame(c,i*30+6,447,13,2,'#cba095');
-      frame(c,i*30,472,18,1,'#a37b90');
+    for (let x=-47;x>left-28;x-=91) tree(c,x,353);
+    for (let x=WIDTH+19;x<right;x+=91) tree(c,x,351);
+    frame(c,left,411,width,11,'#d2a3ae');
+    frame(c,left,421,width,bottom-421,'#8e687e');
+    frame(c,left,424,width,5,'#f1baab');
+    frame(c,left,431,width,29,'#a4778b');
+    frame(c,left,461,width,4,'#dd989c');
+    for(let x=Math.floor(left/30)*30;x<right;x+=30) {
+      frame(c,x+Math.round(parallax),418,2,4,'#b8829b');
+      frame(c,x+6,447,13,2,'#cba095');
+      frame(c,x,472,18,1,'#a37b90');
     }
-    const player = game ?? { x: 180, y: FLOOR, vx: 0, drops: [] };
+    for (const x of [0,WIDTH]) {
+      if (x>left && x<right) blocks(c,x-2,405,[[0,0,4,25,'#8c5e82'],[-1,0,6,5,gold],[1,8,2,10,cream]]);
+    }
+    const player = game ?? {
+      x: 180, y: FLOOR, vx: 0,
+      drops: ['vanilla','strawberry','golden','chocolate'].map((kind,id)=>({
+        kind, id, x:[40,111,251,319][id], y:top + (id*103+t*(.8+id*.12)) % (FLOOR-top)
+      }))
+    };
     for (const d of player.drops) {
       const bob = reduced ? 0 : Math.floor(Math.sin((t+d.id*8)/5)*2);
       c.drawImage(sheet,types.indexOf(d.kind)*32,46,32,30,Math.round(d.x-16),Math.round(d.y-13+bob),32,30);
@@ -209,6 +261,7 @@ export function createArt(canvas) {
     while (particles[0]?.life <= 0) particles.shift();
     while (popups[0]?.life <= 0) popups.shift();
     c.restore();
+    c.restore();
   }
-  return { paint, fx, sheet, reset(){ particles.length=0;popups.length=0;shake=0; } };
+  return { paint, fit, gameX, fx, sheet, reset(){ particles.length=0;popups.length=0;shake=0; } };
 }

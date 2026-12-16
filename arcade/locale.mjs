@@ -1,8 +1,8 @@
 const en = {
-  settings:'Settings',shop:'Visit the shop',pitch:'The cones are out and the town is heating up. Catch the cold stuff, dodge the heat and see how high you can score in 45 seconds.',
+  settings:'Settings',shop:'Visit the shop',options:'Arcade options',language:'Language',pitch:'Catch the scoops, dodge the heat and beat your best in 45 seconds.',
   seconds:'SECONDS',lives:'LIVES',best:'YOUR BEST',play:'Play game',tutorial:'How to play',leaderboard:'Leaderboard',
   demo:'Campaign preview · real discounts are currently off.',sandbox:'Test campaign · codes apply to eligible demo baskets only.',
-  score:'SCORE',time:'TIME',loading:'Loading the arcade',ready:'THE SCOOP SHOP|IS OPEN',controls:'ARROWS / WASD · TOUCH OR DRAG',
+  score:'SCORE',time:'TIME',loading:'Loading the arcade',controls:'ARROWS / WASD · TOUCH OR DRAG',
   pause:'Pause',left:'Move left',right:'Move right',jump:'Jump',close:'Close',resume:'Resume',restart:'Restart',
   exit:'Main menu',paused:'Taking a breather?',pauseText:'The round will pick up where you left it.',
   tutorialTitle:'Learn the scoop',tutorialMove:'Use A/D or ←/→ to move. Jump with W or ↑, and drop with S or ↓. On your phone, use the buttons or drag the cone.',
@@ -26,10 +26,10 @@ const en = {
   rules:'Reward targets: {first} for {fp}% and {second} for {sp}%. Finish with a life to qualify.'
 };
 const ar = {
-  settings:'الإعدادات',shop:'زور المتجر',pitch:'الدنيا بدأت تحرّ في المدينة. لمّ كرات الآيس كريم، ابعد عن السخونة وحاول تعمل أعلى نتيجة في ٤٥ ثانية.',
+  settings:'الإعدادات',shop:'زور المتجر',options:'خيارات اللعبة',language:'اللغة',pitch:'لمّ كرات الآيس كريم، ابعد عن السخونة وحطّم رقمك في ٤٥ ثانية.',
   seconds:'ثانية',lives:'محاولات',best:'أعلى نتيجة',play:'العب دلوقتي',tutorial:'إزاي تلعب',leaderboard:'لوحة الصدارة',
   demo:'معاينة الحملة · الخصومات الحقيقية غير مفعّلة حالياً.',sandbox:'تجربة الحملة · الأكواد بتشتغل على السلات التجريبية المؤهلة بس.',
-  score:'النتيجة',time:'الوقت',loading:'بنجهز اللعبة',ready:'محل الآيس كريم|فتح!',controls:'الأسهم أو WASD · المس الأزرار أو اسحب',
+  score:'النتيجة',time:'الوقت',loading:'بنجهز اللعبة',controls:'الأسهم أو WASD · المس الأزرار أو اسحب',
   pause:'إيقاف مؤقت',left:'اتحرك شمال',right:'اتحرك يمين',jump:'نطّ',close:'اقفل',resume:'كمّل',restart:'العب تاني',
   exit:'القائمة الرئيسية',paused:'ناخد نفس؟',pauseText:'اللعبة هتكمّل من المكان اللي وقفت عنده.',
   tutorialTitle:'اتعلّم اللعبة',tutorialMove:'اتحرك بـ A/D أو يمين وشمال. انطّ بـ W أو سهم فوق، وانزل بـ S أو سهم تحت. على الموبايل استخدم الأزرار أو اسحب القُمع.',

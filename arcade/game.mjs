@@ -8,7 +8,10 @@ const read = (key,fallback) => { try { return JSON.parse(localStorage.getItem(ke
 const write = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch { /* Private browsing may disable storage. */ } };
 const preferences = { lang:'en', sound:true, music:false, motion:false, measure:false, ...read('koty-arcade-prefs',{}) };
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const art = createArt($('game'));
+const canvas = $('game');
+const art = createArt(canvas);
+if ('ResizeObserver' in window) new ResizeObserver(() => art.fit()).observe(canvas);
+else window.addEventListener('resize',art.fit);
 const audio = makeAudio(preferences);
 const text = (key,values) => message(preferences.lang,key,values);
 const storeLink = new URL('/','https://arcade.invalid');
@@ -24,7 +27,7 @@ let recordedVisit = false;
 let state = 'loading', suspended = null, liveDialog = '', game = null, session = null, result = null, finishError = false;
 let countdown = 0, previousCount = 0, lastFrame = 0, carry = 0, frameCount = 0, activeKey = 0, dragKey = 0, lastMask = -1;
 let changes = [], high = Math.max(0, Number(read('koty-arcade-best',0)) || 0), rules = DEFAULT_TIERS;
-let launch = 0, effectsView = '', dragging = false;
+let launch = 0, effectsView = '', dragPointer = null;
 const pressed = new Set();
 const pointers = new Map();
 const chars = { a:KEYS.left,d:KEYS.right,w:KEYS.jump,s:KEYS.drop,arrowleft:KEYS.left,arrowright:KEYS.right,arrowup:KEYS.jump,arrowdown:KEYS.drop };
@@ -34,15 +37,9 @@ function language() {
   document.documentElement.lang=preferences.lang;
   document.documentElement.dir=preferences.lang==='ar'?'rtl':'ltr';
   $('language').textContent=preferences.lang==='ar'?'English':'العربية';
-  for (const element of document.querySelectorAll('[data-i]')) {
-    const key=element.dataset.i;
-    if (key==='ready') {
-      const [a,b]=text(key).split('|');
-      element.replaceChildren(a,document.createElement('br'),b);
-    } else element.textContent=text(key);
-  }
+  for (const element of document.querySelectorAll('[data-i]')) element.textContent=text(element.dataset.i);
   for (const element of document.querySelectorAll('[data-ar]')) element.setAttribute('aria-label',text(element.dataset.ar));
-  for (const el of document.querySelectorAll('a.store, a.footer-link')) el.href=storeLink.pathname+storeLink.search+storeLink.hash;
+  for (const el of document.querySelectorAll('a.store')) el.href=storeLink.pathname+storeLink.search+storeLink.hash;
   if (liveDialog==='settings') settings();
   else if (liveDialog==='result') showResult(viewingReward);
   else if (liveDialog==='pause') pausePanel();
@@ -77,11 +74,11 @@ function trackShop() {
   fetch('/api/scoop-quest?action=event',{ method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
     body:JSON.stringify({ event:'shop',eventId:crypto.randomUUID(),consent:true,utm }) }).catch(()=>{});
 }
-for (const link of document.querySelectorAll('.store,.footer-link')) link.addEventListener('click',trackShop);
+for (const link of document.querySelectorAll('.store')) link.addEventListener('click',trackShop);
 
 function setState(next) {
   state=next;
-  document.body.classList.toggle('is-playing',['countdown','running','paused','finished'].includes(next));
+  document.body.dataset.phase=next;
   $('pause').disabled=!isActive();
   $('ready').hidden=next!=='menu';
   $('loading').hidden=!['loading','connecting'].includes(next);
@@ -126,10 +123,11 @@ function menu() {
   clearInput();
   game=null;
   setState('menu');
+  paintHud();
   $('play').focus({preventScroll:true});
 }
 function clearInput() {
-  pressed.clear();pointers.clear();activeKey=dragKey=0;dragging=false;
+  pressed.clear();pointers.clear();activeKey=dragKey=0;dragPointer=null;
   document.querySelectorAll('.direction').forEach(node=>node.setAttribute('aria-pressed','false'));
 }
 function pausePanel() {
@@ -274,16 +272,17 @@ async function start(training=false) {
   game=newGame(seed,training);
   countdown=3000;previousCount=3;
   $('countdown').textContent='3';$('game-hint').textContent=text(training?'practiceGoal':'controls');
-  setState('countdown');audio.effect('countdown');
+  setState('countdown');
+  paintHud();
+  audio.effect('countdown');
   $('cabinet').focus({preventScroll:true});
-  if (matchMedia('(max-width:770px)').matches) $('cabinet').scrollIntoView({block:'nearest'});
 }
 function currentMask() {
-  if (dragging) {
-    const distance=dragKey-game.x;
-    return Math.abs(distance)<8?0:distance<0?KEYS.left:KEYS.right;
-  }
-  return activeKey|[...pointers.values()].reduce((mask,key)=>mask|key,0);
+  const mask=activeKey|[...pointers.values()].reduce((value,key)=>value|key,0);
+  if (dragPointer===null) return mask;
+  const distance=dragKey-game.x;
+  const direction=Math.abs(distance)<8?0:distance<0?KEYS.left:KEYS.right;
+  return (mask & ~(KEYS.left | KEYS.right)) | direction;
 }
 function paintHud() {
   const score=game?.score??0, lives=game?.lives??3, time=Math.max(0,Math.ceil(((game?.training?420:ROUND)-(game?.tick??0))/RATE));
@@ -345,14 +344,19 @@ for (const node of document.querySelectorAll('[data-mask]')) {
     pointers.delete(event.pointerId);node.setAttribute('aria-pressed','false');
   });
 }
-const canvas=$('game');
 function drag(event) {
-  const rect=canvas.getBoundingClientRect();
-  dragKey=(event.clientX-rect.left)*canvas.width/rect.width;
+  if (event.pointerId===dragPointer) dragKey=art.gameX(event.clientX);
 }
-canvas.addEventListener('pointerdown',event=>{if(isActive()){canvas.setPointerCapture(event.pointerId);dragging=true;drag(event);}});
-canvas.addEventListener('pointermove',event=>{if(dragging)drag(event);});
-for(const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,()=>{dragging=false;});
+canvas.addEventListener('pointerdown',event=>{
+  if (!isActive() || dragPointer!==null) return;
+  canvas.setPointerCapture(event.pointerId);
+  dragPointer=event.pointerId;
+  drag(event);
+});
+canvas.addEventListener('pointermove',drag);
+for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+  canvas.addEventListener(name,event=>{ if (event.pointerId===dragPointer) dragPointer=null; });
+}
 $('pause').addEventListener('click',()=>pause());
 $('play').addEventListener('click',()=>start(false));
 $('tutorial').addEventListener('click',tutorial);
@@ -362,8 +366,10 @@ $('language').addEventListener('click',()=>{
   preferences.lang=preferences.lang==='ar'?'en':'ar';savePrefs();language();
 });
 language();
+art.fit();
+art.paint(null,0,preferences.motion||motion.matches);
+setState('menu');
 requestAnimationFrame(frame);
-setTimeout(()=>{if(state==='loading')setState('menu');},480);
 api('status',null,3500).then(data=>{
   if(data.tiers?.length===2&&!game) rules=data.tiers;
   if(data.rewardsEnabled) {
