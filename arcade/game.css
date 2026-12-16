@@ -19,3 +19,12 @@
  .is-playing .viewport canvas{height:clamp(150px,calc(100dvh - 145px),340px);width:auto;max-width:100%;margin:auto;object-fit:contain}
  .is-playing .controls{grid-template-columns:1fr;margin:0;gap:6px;align-content:center}
 }
+
+@font-face{font-family:"Arcade Pixel";src:url("/play/fonts/arcade-pixel.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Arcade Sans";src:url("/play/fonts/arcade-sans.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"Arcade Arabic";src:url("/play/fonts/arcade-arabic.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+:root{font-family:"Arcade Sans","Arcade Arabic",system-ui,sans-serif;--mono:"Courier New","Arcade Sans","Arcade Arabic",monospace}
+[lang=ar]{font-family:"Arcade Arabic","Arcade Sans",system-ui,sans-serif;--mono:"Arcade Arabic","Arcade Sans",monospace}
+.intro h1{font:400 clamp(45px,6.1vw,82px)/.99 "Arcade Pixel",monospace;letter-spacing:-.09em}
+.intro h1 span{margin-top:.08em}
+@media(max-width:770px){.intro h1{font-size:clamp(34px,12.4vw,63px)}}

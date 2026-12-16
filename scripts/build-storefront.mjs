@@ -8,4 +8,17 @@ mkdirSync(arcadeOut, { recursive: true });
 for (const name of ['index.html', 'game.css', 'game.mjs', 'engine.mjs', 'art.mjs', 'audio.mjs', 'locale.mjs', 'admin.html', 'admin.mjs', 'admin.css', 'checkout.js', 'promo.css']) {
   copyFileSync(path.join(root, 'arcade', name), path.join(arcadeOut, name));
 }
+
+const fontsOut = path.join(arcadeOut, 'fonts');
+mkdirSync(fontsOut, { recursive: true });
+const fonts = [
+  ['@fontsource/press-start-2p', 'press-start-2p-latin-400-normal.woff2', 'arcade-pixel.woff2'],
+  ['@fontsource-variable/noto-sans', 'noto-sans-latin-wght-normal.woff2', 'arcade-sans.woff2'],
+  ['@fontsource-variable/noto-sans-arabic', 'noto-sans-arabic-arabic-wght-normal.woff2', 'arcade-arabic.woff2']
+];
+for (const [packageName, sourceName, publicName] of fonts) {
+  const directory = path.join(root, 'node_modules', packageName);
+  copyFileSync(path.join(directory, 'files', sourceName), path.join(fontsOut, publicName));
+  copyFileSync(path.join(directory, 'LICENSE'), path.join(fontsOut, publicName.replace('.woff2', '.LICENSE.txt')));
+}
 console.log('Built the storefront and Scoop Quest with a strict public-file allowlist.');

@@ -100,7 +100,7 @@ function shop(c,t,subtle) {
   blocks(c,62,260,[[9,2,210,20,ink],[15,-4,198,5,'#6f4b92'],[3,19,222,127,ink],[8,24,212,116,'#f4c7ae'],
     [12,25,204,92,'#f8dec0'],[16,29,196,5,'#fff1d5'],[4,137,220,10,'#956286'],[14,125,198,10,'#d59a99'],
     [19,36,190,4,'#c698ac'],[27,5,172,26,'#6f4b92'],[32,9,162,18,ink]]);
-  c.font = '900 13px monospace';
+  c.font = '10px "Arcade Pixel", monospace';
   c.textAlign = 'center';
   c.fillStyle = cream;
   c.fillText('KOTY CONO', 176, 283);
@@ -197,7 +197,7 @@ export function createArt(canvas) {
     }
     for (const p of popups) {
       if (p.life-- <= 0) continue;
-      c.font = 'bold 14px monospace';
+      c.font = '900 14px "Arcade Sans", monospace';
       c.textAlign='center';
       if (!reduced) p.y-=.85;
       c.lineWidth=3;
