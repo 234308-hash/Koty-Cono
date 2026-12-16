@@ -1,0 +1,22 @@
+{
+  "campaignId": "scoop-quest-v1",
+  "productionRewardsEnabled": false,
+  "currency": "EGP",
+  "durationSeconds": 45,
+  "lives": 3,
+  "ordinaryScoopPoints": 10,
+  "goldenScoopPoints": 30,
+  "requiresSurvival": true,
+  "tiers": [{"minimumScore": 180, "discountPercent": 10}, {"minimumScore": 280, "discountPercent": 15}],
+  "highestTierOnly": true,
+  "minimumEligibleSubtotal": 100,
+  "couponExpiryHours": 72,
+  "maxRewardsPerVerifiedCustomerPerCampaign": 1,
+  "singleUse": true,
+  "stackable": false,
+  "maxClaims": null,
+  "discountBudgetEGP": null,
+  "campaignStartsAt": null,
+  "campaignEndsAt": null,
+  "requireMerchantApprovalBeforeActivation": true
+}
